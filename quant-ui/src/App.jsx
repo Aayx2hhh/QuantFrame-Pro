@@ -7,22 +7,59 @@ import 'katex/dist/katex.min.css'
 import Simulator from './Simulator'
 import Heatmap from './Heatmap'
 
-// --- MERMAID FLOWCHART RENDERER ---
+// --- MERMAID RENDERER (GRACEFUL FAIL VERSION) ---
 const Mermaid = ({ chart }) => {
   const containerRef = useRef(null)
+  const [hasError, setHasError] = useState(false)
+  const [rawChart, setRawChart] = useState("")
 
   useEffect(() => {
-    mermaid.initialize({ startOnLoad: false, theme: 'dark', fontFamily: 'monospace' })
-    if (chart && containerRef.current) {
-      mermaid.render(`mermaid-${Math.random().toString(36).substr(2, 9)}`, chart)
+    if (!chart) return;
+
+    // Clean the code and save it for the fallback text view
+    const cleanCode = chart.replace(/```mermaid/gi, '').replace(/```/g, '').trim()
+    setRawChart(cleanCode)
+
+    // Tell mermaid to stay quiet if it finds an error
+    mermaid.initialize({ 
+      startOnLoad: false, 
+      theme: 'dark', 
+      fontFamily: 'monospace',
+      suppressErrorRendering: true 
+    })
+    
+    try {
+      mermaid.render(`mermaid-${Math.random().toString(36).substr(2, 9)}`, cleanCode)
         .then(({ svg }) => {
-          containerRef.current.innerHTML = svg
+          if (containerRef.current) {
+            containerRef.current.innerHTML = svg
+            setHasError(false)
+          }
         })
-        .catch(err => console.error("Mermaid drawing error:", err))
+        .catch(err => {
+          console.warn("Mermaid caught an AI syntax error. Falling back to text mode.")
+          setHasError(true)
+        })
+    } catch (e) {
+      setHasError(true)
     }
   }, [chart])
 
-  return <div ref={containerRef} className="flex justify-center my-8 p-6 bg-black/50 border border-zinc-800 rounded-xl overflow-x-auto shadow-inner" />
+  // THE FIX: Print the raw logic steps if the visual graph fails!
+  if (hasError) {
+    return (
+      <div className="my-6 p-4 bg-zinc-900 border border-red-900/50 rounded-xl shadow-inner">
+        <span className="text-red-500 text-[10px] font-mono tracking-widest uppercase mb-3 block">
+          ⚠️ Visual Graph Disabled (Syntax Error) // Raw Logic Steps:
+        </span>
+        <pre className="text-xs text-zinc-400 font-mono whitespace-pre-wrap overflow-x-auto">
+          {rawChart}
+        </pre>
+      </div>
+    )
+  }
+
+  return <div ref={containerRef} className="flex justify-center my-6 p-4 bg-zinc-950/50 border border-zinc-800 rounded-xl overflow-x-auto" />
 }
 
 export default function App() {
