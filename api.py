@@ -31,28 +31,36 @@ class EvaluationRequest(BaseModel):
     question: str
     answer: str
 
-# --- ENDPOINT 1: GENERATE (NOW WITH SOLUTION, FLOWCHART & SPEED BOOST) ---
+# --- ENDPOINT 1: GENERATE (TEMPLATE METHOD) ---
 @app.post("/api/generate")
 async def generate_question(req: QuestionRequest):
     prompt = f"""
-    Generate a highly technical quant interview question for {req.firm} ({req.difficulty}) on {req.topic}.
+    Act as a senior quant interviewer at {req.firm}. Generate a {req.difficulty} technical question on {req.topic}.
+
+    YOU MUST STRICTLY FOLLOW THIS EXACT FORMAT TEMPLATE:
     
-    Format your response EXACTLY as follows:
-    QUESTION: [The question content here, using Markdown and $ for math]
-    SOLUTION: [The ideal mathematical derivation or Python solution here. 
-    CRITICAL: You MUST include a visual flowchart of the logic or algorithm using a ```mermaid code block.]
-    
-    Do NOT generate a LaTeX document header.
+    QUESTION:
+    [Write your question here. Wrap EVERY mathematical expression inside single $ symbols. Example: $dS_t = \mu dt$. NEVER use () or [] to wrap equations.]
+
+    SOLUTION:
+    [Write your step-by-step mathematical solution here. Wrap EVERY equation inside $ symbols. Example: $\frac{{\partial V}}{{\partial t}}$. NEVER use () or [] to wrap equations.]
+
+    ```mermaid
+    graph TD;
+    Start[Analyze Problem] --> Step1[Apply Ito Lemma];
+    Step1 --> Step2[Compute Partial Derivatives];
+    Step2 --> Final[Derive Final SDE];
+    ```
+    (Note: Replace the mermaid nodes above with the actual conceptual steps of your specific solution. Use PLAIN ENGLISH ONLY inside the flowchart brackets, NO math symbols).
     """
     try:
-        # SPEED OPTIMIZATION: Added 'options' to force faster, focused generation
         payload = {
             "model": OLLAMA_MODEL, 
             "prompt": prompt, 
             "stream": False,
             "options": {
-                "num_predict": 800,  # Enough tokens for a question + chart, but prevents endless rambling
-                "temperature": 0.3,  # Low temp = faster, highly logical output
+                "num_predict": 800,
+                "temperature": 0.2, # Lowered even more to force strict template adherence
                 "top_p": 0.9
             }
         }
@@ -61,7 +69,23 @@ async def generate_question(req: QuestionRequest):
         response.raise_for_status()
         full_text = response.json()["response"]
         
-        # Split the text into Question and Solution so React can hide the answer
+        if "SOLUTION:" in full_text:
+            parts = full_text.split("SOLUTION:")
+            question_text = parts[0].replace("QUESTION:", "").strip()
+            solution_text = parts[1].strip()
+        else:
+            question_text = full_text.replace("QUESTION:", "").strip()
+            solution_text = "Detailed solution or flowchart unavailable for this generation."
+            
+        return {
+            "question": question_text,
+            "solution": solution_text
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Ollama Error: {str(e)}")
+    
+    
+        # Split the text into Question and Solution
         if "SOLUTION:" in full_text:
             parts = full_text.split("SOLUTION:")
             question_text = parts[0].replace("QUESTION:", "").strip()
@@ -87,7 +111,6 @@ async def evaluate_answer(req: EvaluationRequest):
     End with 'FINAL_SCORE: X/10'.
     """
     try:
-        # Also added speed optimizations to the evaluation step
         payload = {
             "model": OLLAMA_MODEL, 
             "prompt": eval_p, 
