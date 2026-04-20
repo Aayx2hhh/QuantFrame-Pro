@@ -4,7 +4,8 @@ A privacy-first, AI-powered interview preparation engine engineered for the quan
 
 **Live Demo:** *(local deployment only — see setup below)*
 
-![Interview Terminal](screenshots/interview-desk.png)
+<img width="1568" height="753" alt="image" src="https://github.com/user-attachments/assets/06a44e89-f540-4fdc-aca2-5b4d5e08593b" />
+
 
 ---
 
@@ -26,11 +27,13 @@ QuantFrame Pro is built on a modern, decoupled architecture where the frontend, 
 
 **Dynamic Scenario Generation** — Select a target firm (e.g., J.P. Morgan, Jane Street), a topic (e.g., Stochastic Calculus, Option Pricing), and a difficulty level. The backend dynamically adjusts the prompt to simulate a senior interviewer at that specific firm.
 
-![Greeks Simulator](screenshots/greeks-simulator.png)
+<img width="1568" height="750" alt="image" src="https://github.com/user-attachments/assets/1afccc60-1076-433b-af44-e3df18927480" />
+
 
 **Greeks Simulator** — An interactive Black-Scholes playground. Adjust sliders for Stock Price, Strike Price, Volatility, Time to Maturity, and Risk-Free Rate and watch the Call/Put prices and all four Greeks (Δ, Γ, Θ, ν) update in real time alongside a live pricing curve.
 
-![Market Heatmap](screenshots/market-heatmap.png)
+<img width="1568" height="754" alt="image" src="https://github.com/user-attachments/assets/51dcfd8d-8a8e-4423-a0fb-36a22d7c1740" />
+
 
 **Live Market Heatmap** — Pulls real-time price data via `yfinance` and displays a color-coded heatmap for major tickers (AAPL, MSFT, NVDA, GS, JPM, etc.) so theoretical models are always grounded in live market context.
 
