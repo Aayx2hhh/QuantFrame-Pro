@@ -43,6 +43,16 @@ QuantFrame Pro is built on a modern, decoupled architecture where the frontend, 
 
 **Encrypted Session History** — A sidebar checklist tracks all generated scenarios. Toggle questions as complete, monitor global mastery progress via a visual progress bar, and reload any previous question instantly.
 
+**Activity Heatmap Tracker** — A GitHub/LeetCode-style contribution calendar tracking daily practice. Every question attempted and completed stamps that day's cell. Shows a 52-week grid with colour-coded intensity levels, a current streak counter, active day count, and a 14-day recent breakdown — all persisted to `localStorage` so progress survives page refreshes.
+
+**Command Palette** — Hit `⌘K` / `Ctrl+K` from anywhere in the app to open a fuzzy-search command palette. Navigate between tabs, switch firm/topic presets, and jump to any history item — all from the keyboard with arrow-key navigation.
+
+**Concept Graph** — An interactive force-directed SVG graph mapping the relationships between 15 core quant topics (Stochastic Calculus → Itô's Lemma → Black-Scholes PDE → Greeks, etc.). Nodes are colour-coded by domain group, fully draggable, and clicking any node auto-routes to the Interview Desk with that topic pre-selected.
+
+**Community Question Bank** — A curated library of hand-crafted senior-level interview questions (Kelly Criterion, Feynman-Kac, Heston Model, ABA problem, VaR backtesting, cointegration, and more) with full worked solutions. Filter by firm, topic, and difficulty. Any question can be loaded directly into the terminal or shared via a URL-encoded link. Contributors can copy a JSON template and open a PR to grow the bank.
+
+**Share a Question Link** — A 🔗 button on every AI-generated question encodes the full question + solution + metadata into a base64 URL parameter. Anyone opening that link gets the question auto-loaded into their local terminal.
+
 ---
 
 ## Optimizations
@@ -51,18 +61,28 @@ The trickiest performance challenge was coordinating two slow, independent proce
 
 The "Graceful Degradation" fallback system was also a key optimization for UX. Rather than letting a crashed Mermaid render block the entire page, the component catches errors at the boundary and falls back to formatted plain text. Users never see a broken state.
 
+The Concept Graph runs a full spring-physics force simulation (repulsion + Hooke's law springs + centre gravity) synchronously on component mount to compute stable node positions, then renders as a static SVG — avoiding per-frame re-renders while still producing a natural layout.
+
 ---
 
 ## Lessons Learned
 
 Getting a local LLM to output *consistently structured* content — valid LaTeX, valid Mermaid syntax, and a parseable score all in the same response — is genuinely hard. The solution was "The Draconian Template": a rigidly formatted system prompt that gives the model almost no flexibility in how it structures its output, trading creative freedom for reliability. This was the single biggest lesson: with LLMs, the quality of your output is almost entirely determined by the specificity of your constraints.
 
+Building the URL-based share system without a backend was an interesting constraint. Base64-encoding the full question + solution into a URL parameter keeps it serverless and zero-infrastructure while still being shareable — the URL is the database.
+
 ---
 
 ## Roadmap
 
-- **SQLite Persistence** — Move session history from temporary React state to a local SQLite database so progress survives page refreshes.
-- **Extended Greeks Simulator** — Expand the playground to visualize how Delta, Gamma, and Theta react dynamically to market movements over time.
+- [x] **Activity Heatmap** — GitHub-style daily practice tracker with streak counter
+- [x] **Command Palette** — `⌘K` fuzzy search across all tabs, topics, and history
+- [x] **Concept Graph** — Force-directed interactive topic relationship map
+- [x] **Community Question Bank** — Curated question library with share links
+- [ ] **SQLite Persistence** — Move session history from React state to a local SQLite database
+- [ ] **Pomodoro Timer** — Built-in 25/5 focus sessions that auto-stamp the activity tracker
+- [ ] **Mock Interview Mode** — Timed, no-peek sessions with a scored end-of-session report card
+- [ ] **Extended Greeks Simulator** — Visualize how Delta, Gamma, and Theta react dynamically to market movements over time
 
 ---
 
@@ -75,12 +95,11 @@ Getting a local LLM to output *consistently structured* content — valid LaTeX,
 ollama pull qwen2.5-coder:7b
 
 # 2. Start the backend
-cd backend
 pip install fastapi uvicorn yfinance requests
-uvicorn main:app --reload
+uvicorn api:app --reload
 
 # 3. Start the frontend
-cd frontend
+cd quant-ui
 npm install
 npm run dev
 ```

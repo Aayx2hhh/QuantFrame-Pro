@@ -1,0 +1,110 @@
+[
+  {
+    "id": "qb_001",
+    "firm": "Jane Street",
+    "topic": "Probability & Statistics",
+    "difficulty": "Senior",
+    "tags": ["kelly-criterion", "betting", "log-utility"],
+    "question": "You have a coin with unknown bias p. After observing 7 heads and 3 tails, what is your posterior estimate of p under a uniform prior? Now suppose you can bet any fraction of your wealth on each flip. What fraction maximizes your expected log-wealth (Kelly Criterion) at your posterior estimate?",
+    "solution": "**Posterior Estimate (Bayesian):**\nWith a uniform prior Beta(1,1), after 7H and 3T, the posterior is Beta(8,4). The posterior mean is 8/(8+4) = **2/3**.\n\n**Kelly Criterion:**\nFor a biased coin with win probability p and even-money payoff:\n$$f^* = p - (1-p) = 2p - 1$$\n\nAt p = 2/3: f* = 2(2/3) - 1 = **1/3**\n\nSo you bet **one-third** of your bankroll each flip. This maximizes E[log(wealth)] and is provably optimal for long-run growth. Half-Kelly (f*/2) is often used in practice for drawdown control."
+  },
+  {
+    "id": "qb_002",
+    "firm": "Citadel",
+    "topic": "Stochastic Calculus",
+    "difficulty": "Senior",
+    "tags": ["ito-lemma", "GBM", "lognormal"],
+    "question": "Under the risk-neutral measure, a stock follows $dS = rS\\,dt + \\sigma S\\,dW_t$. Use Itô's Lemma to derive the SDE for $\\ln(S_t)$, and hence compute $E[S_T]$ and $\\text{Var}(S_T)$.",
+    "solution": "**Apply Itô's Lemma** to $f(S) = \\ln S$:\n$$d(\\ln S) = \\frac{1}{S}dS - \\frac{1}{2S^2}(dS)^2 = \\left(r - \\frac{\\sigma^2}{2}\\right)dt + \\sigma\\,dW_t$$\n\nIntegrating: $\\ln S_T = \\ln S_0 + (r - \\sigma^2/2)T + \\sigma W_T$\n\nSo $S_T = S_0 \\exp\\left[(r-\\sigma^2/2)T + \\sigma\\sqrt{T}Z\\right]$ where $Z \\sim N(0,1)$.\n\n**Expected value:**\n$$E[S_T] = S_0 e^{rT}$$\n\n**Variance:**\n$$\\text{Var}(S_T) = S_0^2 e^{2rT}(e^{\\sigma^2 T} - 1)$$\n\nNote the -σ²/2 'Itô correction' is crucial — it's why arithmetic mean drift ≠ geometric mean drift."
+  },
+  {
+    "id": "qb_003",
+    "firm": "J.P. Morgan",
+    "topic": "Option Pricing",
+    "difficulty": "Mid-Level",
+    "tags": ["put-call-parity", "arbitrage", "american-options"],
+    "question": "Prove put-call parity for European options using a no-arbitrage argument. Then explain why the same equality does NOT hold for American puts and calls, and derive the correct inequality bounds.",
+    "solution": "**European Put-Call Parity:**\nConsider two portfolios:\n- Portfolio A: Long call + PV(K) in cash\n- Portfolio B: Long put + Long stock\n\nAt expiry both pay max(S_T, K). By no-arbitrage:\n$$C - P = S_0 - Ke^{-rT}$$\n\n**American Options:**\nEarly exercise of an American call is never optimal (on a non-dividend stock) — the call's time value is always positive. So C_Am = C_Eu.\n\nFor American puts, early exercise CAN be optimal (e.g. deep ITM — better to get K now than wait). Therefore:\n$$S_0 - K \\leq C_{Am} - P_{Am} \\leq S_0 - Ke^{-rT}$$\n\nThe left bound comes from immediate exercise of the put; the right bound from the European parity."
+  },
+  {
+    "id": "qb_004",
+    "firm": "Two Sigma",
+    "topic": "Machine Learning",
+    "difficulty": "Senior",
+    "tags": ["shap", "feature-importance", "gradient-boosting"],
+    "question": "Compare permutation importance vs. SHAP values for explaining a gradient boosted model on financial time-series. In what specific scenarios would each metric mislead you, and how does correlation between features affect both methods?",
+    "solution": "**Permutation Importance:**\n- Shuffles one feature at a time, measures drop in OOB score\n- ⚠️ Misleads when features are correlated: shuffling one leaves the model able to use correlated proxies, *underestimating* true importance\n- Fast to compute, model-agnostic\n\n**SHAP (SHapley Additive exPlanations):**\n- Allocates prediction to features via Shapley values (fair credit assignment)\n- Correlated features: importance gets *split* between them — neither looks as important as the pair\n- TreeSHAP is exact and O(TLD²) for trees. Preferred for XGBoost/LightGBM\n\n**Financial time-series gotchas:**\n- Lagged returns are highly autocorrelated → SHAP will understate any single lag\n- Permutation breaks temporal structure → can create nonsensical feature values\n- Use **TimeSeriesSplit** and **grouped permutation** (permute whole time-blocks) for valid importance estimates in finance"
+  },
+  {
+    "id": "qb_005",
+    "firm": "Optiver",
+    "topic": "Option Pricing",
+    "difficulty": "Senior",
+    "tags": ["gamma", "delta-hedging", "realized-vol", "pnl"],
+    "question": "You are long a delta-hedged straddle. Explain your daily P&L in terms of realized vs. implied volatility. Derive the 'gamma P&L' formula and explain what it means to be 'long gamma, short theta'.",
+    "solution": "**Daily P&L of a delta-hedged long option position:**\n$$\\text{P\\&L} \\approx \\frac{1}{2}\\Gamma S^2(\\sigma_R^2 - \\sigma_I^2)\\,dt$$\n\nWhere σ_R is realized vol and σ_I is implied vol.\n\n- If **σ_R > σ_I**: you profit (paid less than realized movement)\n- If **σ_R < σ_I**: you lose (paid more through theta than you earned in gamma)\n\n**Long Gamma, Short Theta trade-off:**\n- Θ (theta): you pay ~$S²Γσ²/2 per day in time decay\n- Γ (gamma): each rehedge generates P&L from the squared move\n- Break-even daily move: $|\\Delta S_{BE}| = S\\sigma_I\\sqrt{dt}$\n\nIf the stock moves more than this each day on average, you make money. The straddle is a bet that realized vol exceeds the implied vol priced in."
+  },
+  {
+    "id": "qb_006",
+    "firm": "Jane Street",
+    "topic": "Linear Algebra",
+    "difficulty": "Mid-Level",
+    "tags": ["pca", "yield-curve", "fixed-income"],
+    "question": "Explain how PCA is applied to yield curve analysis. What do the first three principal components typically represent economically, and why does the first PC alone explain ~90% of variance? How would you use this decomposition in a rates trading context?",
+    "solution": "**PCA on Yield Curves:**\nStack daily yield vectors $\\mathbf{y}_t \\in \\mathbb{R}^n$ (n maturities), compute covariance matrix, eigendecompose.\n\n**Economic interpretation of PCs:**\n1. **PC1 (~90% variance):** Level — all rates moving up/down together. A parallel shift. Duration risk.\n2. **PC2 (~7% variance):** Slope — short rates vs. long rates. 2s10s steepener/flattener.\n3. **PC3 (~2% variance):** Curvature — belly vs. wings. Butterfly trades (e.g. 2s5s10s fly).\n\n**Why PC1 dominates?** Because central bank policy dominates, and all rates respond to the risk-free rate — high cross-maturity correlation.\n\n**Trading applications:**\n- PC-neutral portfolio: strip out level/slope exposure, trade pure curvature\n- Factor hedging: hedge a bond portfolio against level shifts using DV01-matched treasuries\n- Regime detection: watch PC2 loading for yield curve inversion signals"
+  },
+  {
+    "id": "qb_007",
+    "firm": "Citadel",
+    "topic": "Stochastic Calculus",
+    "difficulty": "Senior",
+    "tags": ["feynman-kac", "pde", "risk-neutral-pricing"],
+    "question": "State the Feynman-Kac theorem precisely. Demonstrate how it connects the Black-Scholes PDE to the risk-neutral pricing formula $V_0 = e^{-rT}E^Q[\\text{Payoff}]$. Why is this connection fundamental to quantitative finance?",
+    "solution": "**Feynman-Kac Theorem:**\nGiven the SDE $dX_t = \\mu(X_t,t)dt + \\sigma(X_t,t)dW_t$, the function:\n$$u(x,t) = E\\left[e^{-\\int_t^T r\\,ds}\\,g(X_T)\\,\\Big|\\,X_t = x\\right]$$\nsatisfies the PDE:\n$$\\frac{\\partial u}{\\partial t} + \\mu\\frac{\\partial u}{\\partial x} + \\frac{\\sigma^2}{2}\\frac{\\partial^2 u}{\\partial x^2} - ru = 0, \\quad u(x,T) = g(x)$$\n\n**Connection to Black-Scholes:**\nUnder the risk-neutral measure Q, $dS = rS\\,dt + \\sigma S\\,dW^Q$. Applying Feynman-Kac:\n- The PDE is exactly the Black-Scholes PDE\n- The solution is $V(S,t) = e^{-r(T-t)}E^Q[\\text{Payoff}(S_T)]$\n\n**Why it's fundamental:** It gives you two equivalent ways to price derivatives — solve a PDE (Finite Differences) OR simulate paths and average (Monte Carlo). This duality is the cornerstone of computational finance."
+  },
+  {
+    "id": "qb_008",
+    "firm": "J.P. Morgan",
+    "topic": "Option Pricing",
+    "difficulty": "Senior",
+    "tags": ["var", "backtesting", "kupiec-test", "risk-management"],
+    "question": "You run a 99% 1-day VaR model. Over 250 trading days, how many exceedances do you expect? Design a statistical backtest (the Kupiec POF test) to determine if your model is correctly calibrated at 95% confidence.",
+    "solution": "**Expected exceedances:** 250 × 1% = **2.5 days** (so ~2-3)\n\n**Kupiec Proportion of Failures (POF) Test:**\nLet N = observations, n = exceedances, p = stated VaR level (0.01).\n\nUnder H₀ (correct model), n ~ Binomial(N, p). The likelihood ratio statistic:\n$$LR_{POF} = -2\\ln\\left[\\frac{p^n(1-p)^{N-n}}{\\hat{p}^n(1-\\hat{p})^{N-n}}\\right] \\sim \\chi^2_1$$\nwhere $\\hat{p} = n/N$.\n\n**At 95% confidence:** Reject if LR > 3.84 (chi-squared critical value, 1 dof).\n\nFor N=250, p=0.01:\n- 0 exceedances: LR=5.10 → **reject** (model too conservative)\n- 1 exceedance: LR=0.02 → fail to reject ✓\n- 2 exceedances: LR=0.31 → fail to reject ✓  \n- 7+ exceedances: reject (too many failures)\n\n**Limitation:** Kupiec ignores *clustering* of exceedances. Christoffersen's test extends this to check independence."
+  },
+  {
+    "id": "qb_009",
+    "firm": "Two Sigma",
+    "topic": "Machine Learning",
+    "difficulty": "Mid-Level",
+    "tags": ["cointegration", "pairs-trading", "time-series", "stationarity"],
+    "question": "Explain the Engle-Granger cointegration test step-by-step. Two stock price series X_t and Y_t are individually I(1). You run OLS regression Y = βX + ε and find the residuals are I(0). What does this imply for a pairs trading strategy, and what are the key risks?",
+    "solution": "**Engle-Granger Test:**\n1. Verify X_t and Y_t are both I(1) via ADF test\n2. Run OLS: $Y_t = \\alpha + \\beta X_t + \\varepsilon_t$\n3. Test residuals $\\hat{\\varepsilon}_t$ for stationarity (ADF on residuals)\n4. If ADF rejects unit root → **cointegrated**\n\n**Interpretation:**\nI(0) residuals mean the spread mean-reverts. The pair shares a common stochastic trend — they're 'tied together' in the long run.\n\n**Pairs Trading Strategy:**\n- Go long/short on the spread when it deviates > 2σ from mean\n- Hold until mean-reversion occurs\n- β is your hedge ratio (one unit of Y for β units of X)\n\n**Key Risks:**\n1. **Regime break:** Cointegration relationship can dissolve (M&A, sector rotation)\n2. **Half-life risk:** Mean-reversion can be slow — capital tied up, alpha decays\n3. **OLS bias:** β estimated under OLS is superconsistent but standard errors are non-standard\n4. **Spread can walk:** Even stationary spreads can have long excursions before reverting"
+  },
+  {
+    "id": "qb_010",
+    "firm": "Optiver",
+    "topic": "Probability & Statistics",
+    "difficulty": "Senior",
+    "tags": ["optimal-stopping", "secretary-problem", "threshold-strategy"],
+    "question": "You observe prices of an asset on N = 100 days sequentially and must decide to sell on exactly one day. Prices are i.i.d. Uniform[0,1]. Derive the optimal threshold strategy and calculate the expected payoff. How does this change if you can observe N days but must sell within the first k of them?",
+    "solution": "**Optimal Threshold Strategy:**\nLet $V_k$ = expected optimal payoff with k days remaining.\n\nRecurrence: $V_k = \\max\\{E[\\text{sell now}], E[V_{k-1}]\\} = \\max\\{p, V_{k-1}\\}$ given current price p.\n\nSo: sell today if $p \\geq V_{k-1}$. The threshold is the continuation value.\n\n**Solution:** With k days left, the optimal threshold $t_k$ satisfies:\n$$t_k = \\frac{1 + t_{k-1}^2}{2}$$\nwith $t_1 = 0$ (sell no matter what on last day).\n\nFor large N, $t_k \\approx 1 - 1/\\sqrt{k}$, and the **expected payoff** ≈ $1 - 2/\\sqrt{N}$.\n\nFor N=100: payoff ≈ $1 - 0.2 = 0.80$.\n\n**With forced sale in first k days:**\nSame dynamic program but $V_0 = 0$ (miss the sale = 0 payoff). Threshold drops lower — you're more eager to sell early since you lose the option entirely."
+  },
+  {
+    "id": "qb_011",
+    "firm": "Jane Street",
+    "topic": "C++ & Low Latency",
+    "difficulty": "Senior",
+    "tags": ["lock-free", "aba-problem", "concurrency", "HFT"],
+    "question": "Explain the ABA problem in lock-free programming with a concrete example using a compare-and-swap (CAS) operation on a stack. How is it solved using tagged pointers or hazard pointers? Why does this matter for HFT systems?",
+    "solution": "**ABA Problem:**\nThread 1 reads top = A from stack. Preempted. Thread 2 pops A, pops B, pushes A back. Thread 1 resumes, CAS(top, A, C) succeeds — but the stack's state is now wrong (B was lost).\n\n**CAS pseudo-code:**\n```cpp\nbool CAS(T* addr, T expected, T desired) {\n    if (*addr == expected) { *addr = desired; return true; }\n    return false;\n}\n```\nThe problem: CAS only checks *value* not *identity*.\n\n**Solutions:**\n1. **Tagged pointers (version counter):** Store (pointer, version) atomically. CAS checks both. Works on 128-bit CAS or by using low bits.\n   ```cpp\n   struct TaggedPtr { void* ptr; uint64_t tag; };\n   // CAS on the whole struct atomically\n   ```\n2. **Hazard pointers:** Before dereferencing, publish the pointer to a per-thread hazard slot. Memory reclamation checks all hazard slots.\n\n**HFT relevance:** Lock-free queues (SPSC/MPSC) are critical for order routing between threads with sub-microsecond latency. Mutexes introduce kernel calls and cache invalidation — unacceptable at nanosecond precision."
+  },
+  {
+    "id": "qb_012",
+    "firm": "Citadel",
+    "topic": "Stochastic Calculus",
+    "difficulty": "Senior",
+    "tags": ["heston", "stochastic-vol", "vol-smile", "calibration"],
+    "question": "Black-Scholes assumes constant volatility, yet the market exhibits a volatility smile. Introduce the Heston stochastic volatility model. What are its key parameters, what stylized facts does it capture, and how would you calibrate it to market option prices?",
+    "solution": "**Heston Model:**\n$$dS_t = rS_t\\,dt + \\sqrt{V_t}S_t\\,dW_t^S$$\n$$dV_t = \\kappa(\\theta - V_t)\\,dt + \\xi\\sqrt{V_t}\\,dW_t^V, \\quad d\\langle W^S,W^V\\rangle = \\rho\\,dt$$\n\n**Parameters:**\n- κ: mean-reversion speed\n- θ: long-run variance\n- ξ: vol-of-vol\n- ρ: correlation (typically negative for equities — 'leverage effect')\n- V₀: initial variance\n\n**Stylized facts captured:**\n1. **Vol smile/skew**: negative ρ produces left skew (equity market feature)\n2. **Term structure**: κ controls how fast vol surface flattens at longer tenors\n3. **Fat tails**: stochastic vol generates leptokurtic returns\n4. **Vol clustering**: mean-reverting variance captures ARCH-like behavior\n\n**Calibration:**\nHeston has a semi-analytical pricing formula via characteristic functions. Minimize sum of squared errors between model prices and market prices:\n$$\\min_{\\kappa,\\theta,\\xi,\\rho,V_0} \\sum_{i,j} (C^{\\text{model}}(K_i,T_j) - C^{\\text{market}}(K_i,T_j))^2$$\nUsed with Levenberg-Marquardt or differential evolution. Key challenge: surface is often ill-conditioned — add Tikhonov regularization."
+  }
+]
