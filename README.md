@@ -2,7 +2,7 @@
 
 A privacy-first, AI-powered interview preparation engine for quantitative finance. Everything runs locally on your machine, so your data and questions never touch a cloud server.
 
-<img width="1568" height="753" alt="QuantFrame Pro interview desk" src="https://github.com/user-attachments/assets/06a44e89-f540-4fdc-aca2-5b4d5e08593b" />
+<img width="1896" height="915" alt="image" src="https://github.com/user-attachments/assets/88226fa8-3404-403b-9e05-c3d9261f8cac" />
 
 ---
 
@@ -10,8 +10,6 @@ A privacy-first, AI-powered interview preparation engine for quantitative financ
 
 **Dynamic Scenario Generation**
 Pick a target firm (e.g. J.P. Morgan, Jane Street), a topic (e.g. Stochastic Calculus, Option Pricing) and a difficulty. The backend adjusts the prompt to simulate a senior interviewer at that firm.
-
-<img width="1568" height="750" alt="Scenario generation" src="https://github.com/user-attachments/assets/1afccc60-1076-433b-af44-e3df18927480" />
 
 **Concept Graph with Research Papers** *(new)*
 An interactive graph of 15 core quant topics (Stochastic Calculus → Itô's Lemma → Black-Scholes PDE → Greeks, and more). Click any node to open a landmark research paper on that topic in a new tab. The bottom panel shows the paper's title, authors and year, with an **Open Paper** button and a **Generate Question** button that jumps to the Interview Desk with that topic selected. Nodes are colour-coded by domain and draggable. Dragging no longer triggers a click.
@@ -21,7 +19,8 @@ An interactive graph of 15 core quant topics (Stochastic Calculus → Itô's Lem
 **Greeks Simulator**
 An interactive Black-Scholes playground. Adjust Stock Price, Strike, Volatility, Time to Maturity and Risk-Free Rate, and watch the Call/Put prices and the Greeks update in real time alongside a live pricing curve.
 
-<img width="1568" height="754" alt="Greeks simulator" src="https://github.com/user-attachments/assets/51dcfd8d-8a8e-4423-a0fb-36a22d7c1740" />
+<img width="1917" height="920" alt="image" src="https://github.com/user-attachments/assets/2d6b0658-fbd5-4a43-835c-fc1ab13563cb" />
+
 
 **Live Market Heatmap**
 Pulls price data through `yfinance` and shows a colour-coded heatmap for major tickers (AAPL, MSFT, NVDA, GS, JPM and more).
@@ -45,8 +44,14 @@ A GitHub-style 52-week calendar of daily practice with a streak counter, saved i
 **Command Palette**
 Press `Ctrl+K` (`⌘K` on Mac) to fuzzy-search tabs, firm/topic presets and history items from the keyboard.
 
+<img width="1917" height="916" alt="image" src="https://github.com/user-attachments/assets/ff3534af-b380-4c0b-a6a0-9a59fc481e37" />
+
+
 **Community Question Bank**
 A curated library of senior-level questions with worked solutions (Kelly Criterion, Feynman-Kac, Heston model, VaR backtesting, cointegration and more). Filter by firm, topic and difficulty, load any question into the terminal, or share it by link. To contribute, add an entry to `quant-ui/src/data/questionBank.json` and open a pull request.
+
+<img width="1917" height="910" alt="image" src="https://github.com/user-attachments/assets/41b0843f-5f64-4127-ac4a-b7cd471650b0" />
+
 
 **Share a Question Link**
 Every generated question has a share button that encodes the question, solution and metadata into a URL parameter. Opening that link loads the question into your local app.
