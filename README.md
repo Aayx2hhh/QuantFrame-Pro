@@ -15,6 +15,8 @@ Pick a target firm (e.g. J.P. Morgan, Jane Street), a topic (e.g. Stochastic Cal
 
 **Concept Graph with Research Papers** *(new)*
 An interactive graph of 15 core quant topics (Stochastic Calculus → Itô's Lemma → Black-Scholes PDE → Greeks, and more). Click any node to open a landmark research paper on that topic in a new tab. The bottom panel shows the paper's title, authors and year, with an **Open Paper** button and a **Generate Question** button that jumps to the Interview Desk with that topic selected. Nodes are colour-coded by domain and draggable. Dragging no longer triggers a click.
+<img width="1917" height="918" alt="image" src="https://github.com/user-attachments/assets/de07bd7c-1929-4d8b-945f-c88cfa95f7e8" />
+
 
 **Greeks Simulator**
 An interactive Black-Scholes playground. Adjust Stock Price, Strike, Volatility, Time to Maturity and Risk-Free Rate, and watch the Call/Put prices and the Greeks update in real time alongside a live pricing curve.
@@ -23,6 +25,8 @@ An interactive Black-Scholes playground. Adjust Stock Price, Strike, Volatility,
 
 **Live Market Heatmap**
 Pulls price data through `yfinance` and shows a colour-coded heatmap for major tickers (AAPL, MSFT, NVDA, GS, JPM and more).
+<img width="1915" height="916" alt="image" src="https://github.com/user-attachments/assets/2930ea7e-4cce-43e4-ae24-0f845e61f34f" />
+
 
 **MD Feedback Log**
 Submit your answer and the local AI critiques your methodology against the ideal solution and scores you out of 10.
@@ -35,6 +39,8 @@ A sidebar checklist tracks generated scenarios. Mark questions complete, follow 
 
 **Activity Heatmap Tracker**
 A GitHub-style 52-week calendar of daily practice with a streak counter, saved in `localStorage` so it survives page refreshes.
+<img width="1913" height="912" alt="image" src="https://github.com/user-attachments/assets/cf1b6173-5cd5-48ee-b35f-4676d487ef9f" />
+
 
 **Command Palette**
 Press `Ctrl+K` (`⌘K` on Mac) to fuzzy-search tabs, firm/topic presets and history items from the keyboard.
