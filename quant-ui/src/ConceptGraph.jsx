@@ -50,6 +50,48 @@ const EDGES = [
   ['montecarlo', 'var'],
 ];
 
+// ── research papers ───────────────────────────────────────────────────────────
+// Each node opens the paper below when clicked.
+// Direct DOI links go straight to the publisher. Entries using scholar(...) open a
+// Google Scholar search for the exact title, which will not break. To point a node
+// at a specific PDF (arXiv, SSRN, etc.), just replace its `url`.
+
+const scholar = (q) => `https://scholar.google.com/scholar?q=${encodeURIComponent(q)}`;
+const doi = (d) => `https://doi.org/${d}`;
+
+const PAPERS = {
+  prob:       { title: 'The Variation of Certain Speculative Prices', authors: 'Mandelbrot', year: 1963,
+                url: scholar('Mandelbrot The Variation of Certain Speculative Prices 1963') },
+  linalg:     { title: 'Noise Dressing of Financial Correlation Matrices', authors: 'Laloux, Cizeau, Bouchaud, Potters', year: 1999,
+                url: scholar('Laloux Cizeau Bouchaud Potters Noise Dressing of Financial Correlation Matrices') },
+  stochastic: { title: 'Martingales and Stochastic Integrals in the Theory of Continuous Trading', authors: 'Harrison, Pliska', year: 1981,
+                url: scholar('Harrison Pliska Martingales and Stochastic Integrals in the Theory of Continuous Trading') },
+  ito:        { title: 'On Stochastic Integral', authors: 'Itô', year: 1944,
+                url: scholar('Ito 1944 Stochastic integral Proceedings of the Imperial Academy') },
+  bspde:      { title: 'The Pricing of Options and Corporate Liabilities', authors: 'Black, Scholes', year: 1973,
+                url: doi('10.1086/260062') },
+  greeks:     { title: 'Estimating Security Price Derivatives Using Simulation', authors: 'Broadie, Glasserman', year: 1996,
+                url: scholar('Broadie Glasserman Estimating Security Price Derivatives Using Simulation') },
+  optpricing: { title: 'A Closed-Form Solution for Options with Stochastic Volatility', authors: 'Heston', year: 1993,
+                url: doi('10.1093/rfs/6.2.327') },
+  montecarlo: { title: 'Options: A Monte Carlo Approach', authors: 'Boyle', year: 1977,
+                url: doi('10.1016/0304-405X(77)90005-8') },
+  fourier:    { title: 'Option Valuation Using the Fast Fourier Transform', authors: 'Carr, Madan', year: 1999,
+                url: scholar('Carr Madan Option Valuation Using the Fast Fourier Transform') },
+  numerical:  { title: 'Valuing American Options by Simulation: A Simple Least-Squares Approach', authors: 'Longstaff, Schwartz', year: 2001,
+                url: doi('10.1093/rfs/14.1.113') },
+  ml:         { title: 'Empirical Asset Pricing via Machine Learning', authors: 'Gu, Kelly, Xiu', year: 2020,
+                url: doi('10.1093/rfs/hhaa009') },
+  portfolio:  { title: 'Portfolio Selection', authors: 'Markowitz', year: 1952,
+                url: doi('10.1111/j.1540-6261.1952.tb01525.x') },
+  risk:       { title: 'Coherent Measures of Risk', authors: 'Artzner, Delbaen, Eber, Heath', year: 1999,
+                url: scholar('Artzner Delbaen Eber Heath Coherent Measures of Risk') },
+  var:        { title: 'Optimization of Conditional Value-at-Risk', authors: 'Rockafellar, Uryasev', year: 2000,
+                url: scholar('Rockafellar Uryasev Optimization of Conditional Value-at-Risk') },
+  cpp:        { title: 'Low-Latency Trading', authors: 'Hasbrouck, Saar', year: 2013,
+                url: scholar('Hasbrouck Saar Low-latency trading Journal of Financial Markets') },
+};
+
 // ── force simulation ──────────────────────────────────────────────────────────
 
 function runForce(nodes, edges, iterations = 300) {
@@ -104,7 +146,16 @@ export default function ConceptGraph({ onSelectTopic }) {
   const [pulse, setPulse]       = useState(true);
 
   const drag = useRef(null);
+  const moved = useRef(false);
+  const startPos = useRef({ x: 0, y: 0 });
   const svgRef = useRef(null);
+
+  // Select a node and open its research paper in a new tab
+  const openNode = (node) => {
+    setSelected(node.id);
+    const p = PAPERS[node.id];
+    if (p) window.open(p.url, '_blank', 'noopener,noreferrer');
+  };
 
   // Subtle drift pulse
   useEffect(() => {
@@ -115,6 +166,8 @@ export default function ConceptGraph({ onSelectTopic }) {
   // Drag handlers
   const onMouseMove = useCallback((e) => {
     if (!drag.current) return;
+    if (Math.hypot(e.clientX - startPos.current.x, e.clientY - startPos.current.y) > 5) moved.current = true;
+    if (!moved.current) return;
     const svg = svgRef.current;
     const rect = svg.getBoundingClientRect();
     const scaleX = 1050 / rect.width;
@@ -133,7 +186,7 @@ export default function ConceptGraph({ onSelectTopic }) {
         <div>
           <h2 className="text-2xl font-bold text-white tracking-tighter uppercase italic">Concept Graph</h2>
           <span className="text-[10px] text-zinc-500 font-mono mt-1 uppercase block">
-            Click a node to generate a question on that topic · Drag to rearrange
+            Click a node to open its research paper · Drag to rearrange
           </span>
         </div>
         <div className="flex gap-2 flex-wrap justify-end">
@@ -198,17 +251,16 @@ export default function ConceptGraph({ onSelectTopic }) {
                 style={{ cursor: 'pointer' }}
                 onMouseEnter={() => setHovered(node.id)}
                 onMouseLeave={() => setHovered(null)}
-                onMouseDown={() => { drag.current = node.id; }}
-                onClick={() => {
-                  if (drag.current === null) return; // avoid click on drag end
-                  setSelected(node.id);
-                  onSelectTopic && onSelectTopic(node.topic);
+                onMouseDown={(e) => {
+                  drag.current = node.id;
+                  moved.current = false;
+                  startPos.current = { x: e.clientX, y: e.clientY };
                 }}
-                onMouseUp={(e) => {
-                  // only fire click if mouse didn't travel far (i.e. it was a click, not drag)
-                  drag.current = null;
-                  setSelected(node.id);
-                  onSelectTopic && onSelectTopic(node.topic);
+                onMouseUp={() => { drag.current = null; }}
+                onClick={() => {
+                  // a drag also ends in a click event, so ignore it
+                  if (moved.current) { moved.current = false; return; }
+                  openNode(node);
                 }}
               >
                 {/* glow ring on hover */}
@@ -247,18 +299,40 @@ export default function ConceptGraph({ onSelectTopic }) {
       {selected && (() => {
         const n = nodes.find(x => x.id === selected);
         const c = GROUP_COLORS[n.group];
+        const p = PAPERS[n.id];
         return (
-          <div className="flex items-center justify-between bg-zinc-900/60 border border-zinc-800 rounded-xl px-5 py-3">
-            <div>
-              <span className="text-[9px] uppercase tracking-widest font-black text-zinc-500">Selected Topic</span>
-              <p className="text-white font-bold text-sm mt-0.5" style={{ color: c.text }}>{n.topic}</p>
+          <div className="flex items-center justify-between gap-4 bg-zinc-900/60 border border-zinc-800 rounded-xl px-5 py-3">
+            <div className="min-w-0">
+              <span className="text-[9px] uppercase tracking-widest font-black text-zinc-500">
+                {n.label} {n.sublabel} · Research Paper
+              </span>
+              {p ? (
+                <p className="font-bold text-sm mt-0.5" style={{ color: c.text }}>
+                  {p.title}
+                  <span className="text-zinc-500 font-normal text-xs"> — {p.authors} ({p.year})</span>
+                </p>
+              ) : (
+                <p className="text-zinc-500 text-sm mt-0.5">No paper linked yet</p>
+              )}
             </div>
-            <button
-              onClick={() => { onSelectTopic && onSelectTopic(n.topic); }}
-              className="bg-white text-black text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-lg hover:bg-zinc-200 transition-colors cursor-pointer"
-            >
-              Generate Question →
-            </button>
+            <div className="flex gap-2 shrink-0">
+              {p && (
+                <a
+                  href={p.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="border border-zinc-700 text-zinc-200 text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-lg hover:bg-zinc-800 transition-colors cursor-pointer"
+                >
+                  Open Paper ↗
+                </a>
+              )}
+              <button
+                onClick={() => { onSelectTopic && onSelectTopic(n.topic); }}
+                className="bg-white text-black text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-lg hover:bg-zinc-200 transition-colors cursor-pointer"
+              >
+                Generate Question →
+              </button>
+            </div>
           </div>
         );
       })()}
